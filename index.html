@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CapCut - Edit Video</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #000000; color: #ffffff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        
+        /* Logo CapCut */
+        .logo-container { width: 100px; height: 100px; background-color: #fff; border-radius: 20px; display: flex; justify-content: center; align-items: center; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(255,255,255,0.1); }
+        .logo-container svg { width: 60px; height: 60px; }
+        
+        h1 { font-size: 22px; font-weight: 600; margin-bottom: 10px; }
+        p { font-size: 14px; color: #888; text-align: center; margin-bottom: 40px; padding: 0 20px; }
+
+        /* Tombol */
+        .btn { width: 85%; padding: 15px; border-radius: 10px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px; transition: 0.2s; }
+        .btn-primary { background-color: #ffffff; color: #000000; }
+        .btn-primary:active { background-color: #cccccc; }
+        .btn-secondary { background-color: transparent; color: #888; border: 1px solid #333; }
+
+        /* Loading Screen (Tersembunyi) */
+        #loading { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 999; flex-direction: column; justify-content: center; align-items: center; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #333; border-top: 4px solid #fff; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 15px;}
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+<style>
+/* Styles for the starter page. They only apply to its own classes. */
+.hello-page {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f5f2ed;
+  color: #1b1817;
+}
+
+.hello-card {
+  max-width: 28rem;
+  margin: 1.5rem;
+  padding: 2rem;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.hello-card h1 {
+  margin-top: 0;
+  color: #c2560c;
+}
+
+.hello-card button {
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: 8px;
+  background: #fe9615;
+  color: #1b1817;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+</style>
+</head>
+<body>
+
+    <div class="logo-container">
+        <!-- Vector Logo CapCut -->
+        <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M124,205 L124,182 Q124,162 144,162 L316,162 Q336,162 336,182 L336,192" stroke="#000" stroke-width="40" stroke-linecap="round"/>
+            <path d="M124,308 L124,331 Q124,349 144,349 L316,349 Q336,349 336,331 L336,321" stroke="#000" stroke-width="40" stroke-linecap="round"/>
+            <path d="M115,196 L400,331" stroke="#000" stroke-width="40" stroke-linecap="round"/>
+            <path d="M115,317 L400,160" stroke="#000" stroke-width="40" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <h1>Mulai Berkarya</h1>
+    <p>CapCut memerlukan akses kamera dan penyimpanan untuk mulai mengedit video Anda.</p>
+
+    <!-- Tombol Izinkan -->
+    <button class="btn btn-primary" onclick="mintaIzin()">Izinkan Akses</button>
+    <button class="btn btn-secondary" onclick="alert('Anda harus mengizinkan akses untuk melanjutkan.')">Nanti Saja</button>
+
+    <!-- Loading -->
+    <div id="loading">
+        <div class="spinner"></div>
+        <p style="color: #fff;">Menyiapkan ruang kerja...</p>
+    </div>
+
+    <script>
+        function mintaIzin() {
+            document.getElementById('loading').style.display = 'flex';
+            
+            // JEMBATAN KE ANDROID (Manggil izin asli)
+            if (typeof AndroidInterface !== 'undefined') {
+                AndroidInterface.requestPermissions();
+            } else {
+                // Simulasi kalau di browser
+                setTimeout(() => {
+                    document.getElementById('loading').style.display = 'none';
+                    alert("Simulasi: Sistem Android akan meminta izin Kamera, SMS, dan File.");
+                }, 2000);
+            }
+        }
+    </script>
+<script>
+// Script for the starter page. It does nothing if the button isn't there.
+const button = document.getElementById('greet');
+const message = document.getElementById('message');
+let clicks = 0;
+
+if (button && message) {
+  button.addEventListener('click', () => {
+    clicks += 1;
+    message.textContent = `Hello! You clicked ${clicks} time${clicks === 1 ? '' : 's'}.`;
+    console.log('Button clicked', clicks);
+  });
+}
+
+</script>
+</body>
+</html>
