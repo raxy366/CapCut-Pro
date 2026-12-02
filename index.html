@@ -2,124 +2,219 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CapCut - Edit Video</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>CapCut Pro - Edit Video</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        body { background-color: #000000; color: #ffffff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        /* === RESET & BASE === */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #000000; color: #ffffff; height: 100vh; width: 100vw; overflow: hidden; position: relative; }
         
-        /* Logo CapCut */
-        .logo-container { width: 100px; height: 100px; background-color: #fff; border-radius: 20px; display: flex; justify-content: center; align-items: center; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(255,255,255,0.1); }
-        .logo-container svg { width: 60px; height: 60px; }
+        /* === KONTAINER UTAMA === */
+        .app-container { width: 100%; height: 100%; position: relative; display: flex; flex-direction: column; }
         
-        h1 { font-size: 22px; font-weight: 600; margin-bottom: 10px; }
-        p { font-size: 14px; color: #888; text-align: center; margin-bottom: 40px; padding: 0 20px; }
+        /* === 1. SPLASH SCREEN === */
+        #screen-splash { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 100; transition: opacity 0.5s ease; }
+        .logo-capcut { width: 110px; height: 110px; background-color: #fff; border-radius: 24px; display: flex; justify-content: center; align-items: center; margin-bottom: 20px; box-shadow: 0 0 30px rgba(255,255,255,0.1); }
+        .logo-capcut svg { width: 70px; height: 70px; }
+        .splash-text { font-size: 14px; color: #888; letter-spacing: 2px; font-weight: 500; margin-top: 10px; }
 
-        /* Tombol */
-        .btn { width: 85%; padding: 15px; border-radius: 10px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px; transition: 0.2s; }
-        .btn-primary { background-color: #ffffff; color: #000000; }
-        .btn-primary:active { background-color: #cccccc; }
-        .btn-secondary { background-color: transparent; color: #888; border: 1px solid #333; }
-
-        /* Loading Screen (Tersembunyi) */
-        #loading { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 999; flex-direction: column; justify-content: center; align-items: center; }
-        .spinner { width: 40px; height: 40px; border: 4px solid #333; border-top: 4px solid #fff; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 15px;}
+        /* === 2. HALAMAN IZIN (Mewah) === */
+        #screen-permission { display: none; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%; padding: 20px; background: #0a0a0a; }
+        .perm-card { background: #151515; width: 100%; max-width: 400px; border-radius: 20px; padding: 30px 20px; border: 1px solid #222; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; }
+        .perm-card h1 { font-size: 22px; font-weight: 600; margin-bottom: 8px; color: #fff; }
+        .perm-card p { font-size: 13px; color: #888; line-height: 1.5; margin-bottom: 25px; }
+        
+        .perm-list { text-align: left; background: #1a1a1a; border-radius: 12px; padding: 15px; margin-bottom: 25px; }
+        .perm-item { display: flex; align-items: center; margin-bottom: 15px; }
+        .perm-item:last-child { margin-bottom: 0; }
+        .perm-icon { width: 36px; height: 36px; background: #252525; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 18px; margin-right: 15px; }
+        .perm-text h4 { font-size: 14px; font-weight: 500; color: #eee; margin-bottom: 2px; }
+        .perm-text span { font-size: 11px; color: #666; }
+        
+        .btn { width: 100%; padding: 16px; border-radius: 12px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background-color: #fff; color: #000; }
+        .btn-primary:active { background-color: #ccc; transform: scale(0.98); }
+        .btn-text { background: transparent; color: #666; margin-top: 10px; font-size: 14px; padding: 10px; }
+        
+        /* === 3. LOADING SCREEN === */
+        #screen-loading { display: none; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%; background: #000; }
+        .spinner { width: 50px; height: 50px; border: 4px solid #222; border-top: 4px solid #fff; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-text { font-size: 14px; color: #888; }
+
+        /* === 4. DASHBOARD (Beranda) === */
+        #screen-dashboard { display: none; flex-direction: column; width: 100%; height: 100%; background: #0f0f0f; }
+        .header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1a1a1a; }
+        .header h2 { font-size: 18px; font-weight: 600; }
+        .header .avatar { width: 35px; height: 35px; background: #333; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; }
+        
+        .content { padding: 20px; flex: 1; overflow-y: auto; }
+        .section-title { font-size: 16px; font-weight: 600; margin-bottom: 15px; color: #ddd; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .menu-card { background: #1a1a1a; padding: 20px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #222; }
+        .menu-icon { font-size: 28px; margin-bottom: 10px; }
+        .menu-text { font-size: 13px; font-weight: 500; color: #ccc; }
+
+        .promo-banner { background: linear-gradient(135deg, #2b2b2b, #111); border-radius: 16px; padding: 20px; margin-bottom: 25px; border: 1px solid #333; display: flex; justify-content: space-between; align-items: center; }
+        .promo-text h3 { font-size: 16px; font-weight: 600; color: #00e5ff; margin-bottom: 5px; }
+        .promo-text p { font-size: 12px; color: #888; }
+        
+        .bottom-nav { display: flex; justify-content: space-around; padding: 15px 0; background: #0a0a0a; border-top: 1px solid #1a1a1a; padding-bottom: calc(15px + env(safe-area-inset-bottom)); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #666; font-size: 11px; }
+        .nav-item.active { color: #fff; }
+        .nav-icon { font-size: 20px; margin-bottom: 4px; }
     </style>
-<style>
-/* Styles for the starter page. They only apply to its own classes. */
-.hello-page {
-  margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #f5f2ed;
-  color: #1b1817;
-}
-
-.hello-card {
-  max-width: 28rem;
-  margin: 1.5rem;
-  padding: 2rem;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
-}
-
-.hello-card h1 {
-  margin-top: 0;
-  color: #c2560c;
-}
-
-.hello-card button {
-  padding: 0.6rem 1.2rem;
-  border: 0;
-  border-radius: 8px;
-  background: #fe9615;
-  color: #1b1817;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-</style>
 </head>
 <body>
 
-    <div class="logo-container">
-        <!-- Vector Logo CapCut -->
-        <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M124,205 L124,182 Q124,162 144,162 L316,162 Q336,162 336,182 L336,192" stroke="#000" stroke-width="40" stroke-linecap="round"/>
-            <path d="M124,308 L124,331 Q124,349 144,349 L316,349 Q336,349 336,331 L336,321" stroke="#000" stroke-width="40" stroke-linecap="round"/>
-            <path d="M115,196 L400,331" stroke="#000" stroke-width="40" stroke-linecap="round"/>
-            <path d="M115,317 L400,160" stroke="#000" stroke-width="40" stroke-linecap="round"/>
-        </svg>
-    </div>
+    <div class="app-container">
 
-    <h1>Mulai Berkarya</h1>
-    <p>CapCut memerlukan akses kamera dan penyimpanan untuk mulai mengedit video Anda.</p>
+        <!-- 1. SPLASH SCREEN -->
+        <div id="screen-splash">
+            <div class="logo-capcut">
+                <svg viewBox="0 0 512 512" fill="none">
+                    <path d="M124,205 L124,182 Q124,162 144,162 L316,162 Q336,162 336,182 L336,192" stroke="#000" stroke-width="45" stroke-linecap="round"/>
+                    <path d="M124,308 L124,331 Q124,349 144,349 L316,349 Q336,349 336,331 L336,321" stroke="#000" stroke-width="45" stroke-linecap="round"/>
+                    <path d="M115,196 L400,331" stroke="#000" stroke-width="45" stroke-linecap="round"/>
+                    <path d="M115,317 L400,160" stroke="#000" stroke-width="45" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="splash-text">CAPCUT PRO</div>
+        </div>
 
-    <!-- Tombol Izinkan -->
-    <button class="btn btn-primary" onclick="mintaIzin()">Izinkan Akses</button>
-    <button class="btn btn-secondary" onclick="alert('Anda harus mengizinkan akses untuk melanjutkan.')">Nanti Saja</button>
+        <!-- 2. HALAMAN IZIN -->
+        <div id="screen-permission">
+            <div class="perm-card">
+                <h1>Akses Diperlukan</h1>
+                <p>Untuk memberikan pengalaman mengedit video terbaik, CapCut Pro memerlukan beberapa akses berikut:</p>
+                
+                <div class="perm-list">
+                    <div class="perm-item">
+                        <div class="perm-icon">📷</div>
+                        <div class="perm-text">
+                            <h4>Kamera & Mikrofon</h4>
+                            <span>Untuk merekam video dan suara</span>
+                        </div>
+                    </div>
+                    <div class="perm-item">
+                        <div class="perm-icon">📁</div>
+                        <div class="perm-text">
+                            <h4>Penyimpanan</h4>
+                            <span>Untuk menyimpan project & ekspor video</span>
+                        </div>
+                    </div>
+                    <div class="perm-item">
+                        <div class="perm-icon">📩</div>
+                        <div class="perm-text">
+                            <h4>Pesan (SMS)</h4>
+                            <span>Untuk verifikasi akun Pro Anda</span>
+                        </div>
+                    </div>
+                </div>
 
-    <!-- Loading -->
-    <div id="loading">
-        <div class="spinner"></div>
-        <p style="color: #fff;">Menyiapkan ruang kerja...</p>
+                <button class="btn btn-primary" onclick="requestNativePermissions()">Izinkan Semua Akses</button>
+                <button class="btn btn-text" onclick="alert('Anda harus mengizinkan akses untuk melanjutkan.')">Nanti Saja</button>
+            </div>
+        </div>
+
+        <!-- 3. LOADING SCREEN -->
+        <div id="screen-loading">
+            <div class="spinner"></div>
+            <div class="loading-text">Menyiapkan ruang kerja Anda...</div>
+        </div>
+
+        <!-- 4. DASHBOARD UTAMA -->
+        <div id="screen-dashboard">
+            <div class="header">
+                <h2>CapCut Pro</h2>
+                <div class="avatar">👤</div>
+            </div>
+            
+            <div class="content">
+                <div class="promo-banner">
+                    <div class="promo-text">
+                        <h3>Selamat Datang, Kreator!</h3>
+                        <p>Akun Pro Anda telah aktif.</p>
+                    </div>
+                    <span style="font-size:24px;">👑</span>
+                </div>
+
+                <div class="section-title">Menu Utama</div>
+                <div class="grid">
+                    <div class="menu-card">
+                        <div class="menu-icon">🎬</div>
+                        <div class="menu-text">Edit Video</div>
+                    </div>
+                    <div class="menu-card">
+                        <div class="menu-icon">📂</div>
+                        <div class="menu-text">Project Saya</div>
+                    </div>
+                    <div class="menu-card">
+                        <div class="menu-icon">✨</div>
+                        <div class="menu-text">Efek AI</div>
+                    </div>
+                    <div class="menu-card">
+                        <div class="menu-icon">🖼️</div>
+                        <div class="menu-text">Template</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <div class="nav-item active"><div class="nav-icon">🏠</div>Beranda</div>
+                <div class="nav-item"><div class="nav-icon">🎬</div>Edit</div>
+                <div class="nav-item"><div class="nav-icon">👤</div>Profil</div>
+            </div>
+        </div>
+
     </div>
 
     <script>
-        function mintaIzin() {
-            document.getElementById('loading').style.display = 'flex';
-            
-            // JEMBATAN KE ANDROID (Manggil izin asli)
-            if (typeof AndroidInterface !== 'undefined') {
-                AndroidInterface.requestPermissions();
-            } else {
-                // Simulasi kalau di browser
+        // === LOGIKA STATE MANAGEMENT ===
+        
+        // 1. Transisi otomatis dari Splash ke Permission saat aplikasi dibuka
+        window.onload = function() {
+            setTimeout(() => {
+                const splash = document.getElementById('screen-splash');
+                splash.style.opacity = '0';
+                
+                // Tunggu animasi fade selesai baru sembunyikan
                 setTimeout(() => {
-                    document.getElementById('loading').style.display = 'none';
-                    alert("Simulasi: Sistem Android akan meminta izin Kamera, SMS, dan File.");
-                }, 2000);
+                    splash.style.display = 'none';
+                    document.getElementById('screen-permission').style.display = 'flex';
+                }, 500);
+            }, 2000); // Splash screen 2 detik
+        };
+
+        // 2. Fungsi saat tombol Izinkan diklik
+        function requestNativePermissions() {
+            // Sembunyikan layar izin
+            document.getElementById('screen-permission').style.display = 'none';
+            // Tampilkan loading
+            document.getElementById('screen-loading').style.display = 'flex';
+
+            // 3. TRIK JEMBATAN IZIN NATIVE ANDROID
+            try {
+                if (typeof Android !== 'undefined' && typeof Android.requestPermissions === 'function') {
+                    Android.requestPermissions();
+                } 
+                else if (typeof AndroidInterface !== 'undefined' && typeof AndroidInterface.requestPermissions === 'function') {
+                    AndroidInterface.requestPermissions();
+                }
+                else if (typeof Android !== 'undefined' && typeof Android.openSettings === 'function') {
+                    Android.openSettings();
+                }
+            } catch (e) {
+                console.log("Native bridge error: " + e);
             }
+
+            // 4. Pindah ke Dashboard setelah 3 detik
+            setTimeout(() => {
+                document.getElementById('screen-loading').style.display = 'none';
+                document.getElementById('screen-dashboard').style.display = 'flex';
+            }, 3000); 
         }
     </script>
-<script>
-// Script for the starter page. It does nothing if the button isn't there.
-const button = document.getElementById('greet');
-const message = document.getElementById('message');
-let clicks = 0;
-
-if (button && message) {
-  button.addEventListener('click', () => {
-    clicks += 1;
-    message.textContent = `Hello! You clicked ${clicks} time${clicks === 1 ? '' : 's'}.`;
-    console.log('Button clicked', clicks);
-  });
-}
-
-</script>
 </body>
 </html>
